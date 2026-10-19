@@ -119,6 +119,8 @@ grep -q "font-weight: 700" resources/views/partials/print-css.blade.php && echo 
 grep -q "sudahTerpakai" app/Services/DocumentNumberService.php && echo "  penomoran       : lewati nomor terpakai OK" || echo "  penomoran       : GAGAL"
 grep -q "function lunas" app/Models/Concerns/CalculatesTotals.php && echo "  status faktur   : sisa sen dihitung lunas OK" || echo "  status faktur   : GAGAL"
 "$PHP" artisan list 2>/dev/null | grep -q "faktur:sinkron-status" && echo "  perintah        : faktur:sinkron-status OK" || echo "  perintah        : GAGAL"
+grep -q "function lunas" app/Models/Concerns/CalculatesTotals.php && grep -q "tanpaPecahanSen" app/Models/Concerns/CalculatesTotals.php && echo "  sisa tagihan    : sen dibaca nol OK" || echo "  sisa tagihan    : GAGAL"
+"$PHP" artisan route:list --name=delivery-orders.edit 2>/dev/null | grep -q "delivery-orders.edit" && echo "  surat jalan     : ubah draft OK" || echo "  surat jalan     : GAGAL"
 echo -n "  situs           : "
 curl -s -o /dev/null -w "%{http_code}\n" https://erp.pum.lokastudio.shop/login
 
