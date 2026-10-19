@@ -62,6 +62,11 @@
                                             <i class="ti ti-printer me-2"></i> Cetak
                                         </a>
                                         @if($document->isDraft())
+                                            @can('delivery-order.edit')
+                                                <a class="dropdown-item" href="{{ route('delivery-orders.edit', $document) }}">
+                                                    <i class="ti ti-edit me-2"></i> Ubah
+                                                </a>
+                                            @endcan
                                             @can('delivery-order.delete')
                                                 <x-delete-form :action="route('delivery-orders.destroy', $document)" label="Hapus" />
                                             @endcan

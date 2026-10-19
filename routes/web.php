@@ -252,7 +252,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('sales-orders/{salesOrder}/print', [SalesOrderController::class, 'print'])
             ->name('sales-orders.print')->middleware('permission:sales-order.view');
 
-        $resource('delivery-orders', DeliveryOrderController::class, 'delivery-order', 'deliveryOrder', ['index', 'create', 'store', 'show', 'destroy']);
+        $resource('delivery-orders', DeliveryOrderController::class, 'delivery-order', 'deliveryOrder', ['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
         Route::post('delivery-orders/{deliveryOrder}/post', [DeliveryOrderController::class, 'post'])
             ->name('delivery-orders.post')->middleware('permission:delivery-order.post');
         Route::post('delivery-orders/{deliveryOrder}/cancel', [DeliveryOrderController::class, 'cancel'])

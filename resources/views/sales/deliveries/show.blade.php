@@ -9,6 +9,11 @@
     </a>
 
     @if($document->isDraft())
+        @can('delivery-order.edit')
+            <a href="{{ route('delivery-orders.edit', $document) }}" class="btn">
+                <i class="ti ti-edit me-1"></i> Ubah
+            </a>
+        @endcan
         @can('delivery-order.post')
             <x-action-form :action="route('delivery-orders.post', $document)" label="Posting" icon="ti ti-check"
                            class="btn btn-primary"

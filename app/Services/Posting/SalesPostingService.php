@@ -42,6 +42,20 @@ class SalesPostingService
         }
 
         DB::transaction(function () use ($delivery) {
+            // Dikunci dan diperiksa ulang di dalam transaksi. Sejak draft bisa
+            // diubah, posting dan penyimpanan perubahan dapat berjalan
+            // bersamaan; tanpa kunci ini posting bisa memotong stok menurut
+            // baris lama sementara barisnya sedang diganti, dan surat jalan
+            // berakhir dengan isi yang berbeda dari mutasi stoknya. Kunci yang
+            // sama juga mencegah satu surat jalan terposting dua kali.
+            $status = DeliveryOrder::whereKey($delivery->id)->lockForUpdate()->value('status');
+
+            if ($status !== 'draft') {
+                throw new RuntimeException("Surat jalan {$delivery->do_no} sudah diposting.");
+            }
+
+            // Dimuat sesudah kunci didapat, supaya yang diposting adalah baris
+            // hasil perubahan terakhir, bukan salinan yang terbaca sebelumnya.
             $delivery->load('items.product', 'salesOrder.items');
             $date = $delivery->date->toDateString();
             $cogs = 0.0;

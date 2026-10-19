@@ -1,7 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Surat Jalan')
-@section('pretitle', 'Penjualan · ' . $nextNumber)
+{{-- Satu form untuk membuat dan mengubah draft, supaya keduanya tidak pernah
+     berbeda isian. Saat mengubah, jalurnya mengikuti asal surat jalan. --}}
+@php
+    $mengubah = $document !== null;
+@endphp
+
+@section('title', $mengubah ? 'Ubah Surat Jalan' : 'Buat Surat Jalan')
+@section('pretitle', 'Penjualan · ' . ($mengubah ? $document->do_no : $nextNumber))
 
 @section('content')
     {{-- Langkah pertama: pilih sumbernya — dari pesanan penjualan atau lepas. --}}
@@ -52,24 +58,26 @@
 
     {{-- Jalur A: menarik sisa item dari pesanan penjualan --}}
     @elseif($order)
-        <form method="POST" action="{{ route('delivery-orders.store') }}">
+        <form method="POST" action="{{ $mengubah ? route('delivery-orders.update', $document) : route('delivery-orders.store') }}">
             @csrf
+            @if($mengubah) @method('PUT') @endif
             <input type="hidden" name="sales_order_id" value="{{ $order->id }}">
 
             <x-card title="Informasi Pengiriman">
                 <div class="row g-3">
-                    <x-form.input name="date" label="Tanggal Kirim" type="date" :value="now()->toDateString()" required col="col-md-3" />
-                    <x-form.input name="driver_name" label="Nama Pengemudi" col="col-md-3" />
-                    <x-form.input name="vehicle_no" label="No. Kendaraan" col="col-md-3" />
+                    <x-form.input name="date" label="Tanggal Kirim" type="date" required col="col-md-3"
+                                  :value="$mengubah ? $document->date->toDateString() : now()->toDateString()" />
+                    <x-form.input name="driver_name" label="Nama Pengemudi" col="col-md-3" :value="$document?->driver_name" />
+                    <x-form.input name="vehicle_no" label="No. Kendaraan" col="col-md-3" :value="$document?->vehicle_no" />
                     <div class="col-md-3">
                         <label class="form-label">Gudang</label>
                         <input type="text" class="form-control" value="{{ $order->warehouse?->name }}" disabled>
                     </div>
                     <x-form.input name="customer_po_no" label="No. PO Pelanggan" col="col-md-4"
-                                  :value="$order->customer_po_no"
+                                  :value="$mengubah ? $document->customer_po_no : $order->customer_po_no"
                                   help="Terisi dari pesanan penjualan. Nomor ini tercetak di surat jalan supaya bagian penerimaan customer bisa mencocokkannya dengan PO mereka sendiri." />
                     <x-form.textarea name="shipping_address" label="Tujuan Pengiriman"
-                                     :value="$order->customer?->address" rows="2"
+                                     :value="$mengubah ? $document->shipping_address : $order->customer?->address" rows="2"
                                      help="Terisi dari alamat customer. Ubah bila barang dikirim ke tempat lain — lokasi proyek, gudang cabang, atau alamat titip. Alamat inilah yang tercetak di surat jalan." />
                 </div>
             </x-card>
@@ -90,8 +98,18 @@
                         </tr>
                         </thead>
                         <tbody>
+                        @php
+                            // Saat mengubah, jumlah yang terisi adalah isi draft, bukan
+                            // sisa pesanan. Baris yang sudah ada di draft tetap tampil
+                            // walau sisanya habis oleh surat jalan lain yang lebih dulu
+                            // diposting — kalau disembunyikan, barang itu diam-diam
+                            // hilang dari draft begitu disimpan.
+                            $isiDraft = $mengubah
+                                ? $document->items->pluck('quantity', 'sales_order_item_id')
+                                : collect();
+                        @endphp
                         @foreach($order->items as $index => $item)
-                            @continue($item->outstandingQty() <= 0)
+                            @continue($item->outstandingQty() <= 0 && ! $isiDraft->has($item->id))
                             <tr>
                                 <td>
                                     <input type="hidden" name="items[{{ $index }}][sales_order_item_id]" value="{{ $item->id }}">
@@ -113,7 +131,8 @@
                                 </td>
                                 <td>
                                     <input type="number" step="0.0001" min="0" max="{{ $item->outstandingQty() }}"
-                                           name="items[{{ $index }}][quantity]" value="{{ $item->outstandingQty() }}"
+                                           name="items[{{ $index }}][quantity]"
+                                           value="{{ $mengubah ? (float) ($isiDraft[$item->id] ?? 0) : $item->outstandingQty() }}"
                                            class="form-control text-end">
                                 </td>
                             </tr>
@@ -123,14 +142,18 @@
                 </div>
 
                 <div class="card-body border-top">
-                    <x-form.textarea name="notes" label="Catatan" rows="2" />
+                    <x-form.textarea name="notes" label="Catatan" rows="2" :value="$document?->notes" />
                 </div>
 
                 <x-slot:footer>
                     <div class="d-flex gap-2 justify-content-end">
-                        <a href="{{ route('delivery-orders.create') }}" class="btn btn-link">Kembali</a>
+                        @if($mengubah)
+                            <a href="{{ route('delivery-orders.show', $document) }}" class="btn btn-link">Batal</a>
+                        @else
+                            <a href="{{ route('delivery-orders.create') }}" class="btn btn-link">Kembali</a>
+                        @endif
                         <button type="submit" class="btn btn-primary">
-                            <i class="ti ti-device-floppy me-1"></i> Simpan sebagai Draft
+                            <i class="ti ti-device-floppy me-1"></i> {{ $mengubah ? 'Simpan Perubahan' : 'Simpan sebagai Draft' }}
                         </button>
                     </div>
                 </x-slot:footer>
@@ -139,10 +162,21 @@
 
     {{-- Jalur B: surat jalan lepas, produk dipilih bebas --}}
     @else
-        <form method="POST" action="{{ route('delivery-orders.store') }}"
-              x-data="deliveryItems({ products: {{ Js::from($products) }}, stok: {{ Js::from($stok) }} })"
+        @php
+            $barisAwal = $mengubah
+                ? $document->items->map(fn ($baris) => [
+                    'product_id' => (string) $baris->product_id,
+                    'quantity' => (float) $baris->quantity,
+                    'notes' => $baris->notes,
+                    'uom' => $baris->product?->uom?->code ?? '',
+                ])->values()
+                : [];
+        @endphp
+        <form method="POST" action="{{ $mengubah ? route('delivery-orders.update', $document) : route('delivery-orders.store') }}"
+              x-data="deliveryItems({ products: {{ Js::from($products) }}, stok: {{ Js::from($stok) }}, rows: {{ Js::from($barisAwal) }} })"
               @submit="validate($event)">
             @csrf
+            @if($mengubah) @method('PUT') @endif
 
             <div class="alert alert-info">
                 <i class="ti ti-info-circle me-1"></i>
@@ -152,19 +186,34 @@
 
             <x-card title="Informasi Pengiriman">
                 <div class="row g-3">
-                    <x-form.select name="partner_id" label="Customer" :options="$customers" required col="col-md-4"
-                                   placeholder="— Pilih customer —" />
+                    @if($mengubah)
+                        {{-- Inisial customer sudah menjadi bagian nomor surat jalan,
+                             jadi customer tidak ikut diubah. Lihat
+                             DeliveryOrderController::update(). --}}
+                        <div class="col-md-4">
+                            <label class="form-label">Customer</label>
+                            <input type="text" class="form-control" value="{{ $document->customer?->name }}" disabled>
+                            <small class="form-hint">
+                                Tidak bisa diganti karena inisialnya sudah menjadi bagian nomor surat jalan.
+                                Bila customernya salah, hapus draft ini lalu buat ulang.
+                            </small>
+                        </div>
+                    @else
+                        <x-form.select name="partner_id" label="Customer" :options="$customers" required col="col-md-4"
+                                       placeholder="— Pilih customer —" />
+                    @endif
                     {{-- x-model mengikat gudang ke Alpine supaya kolom Stok ikut
                          berubah begitu gudangnya diganti, tanpa memuat ulang halaman. --}}
                     <x-form.select name="warehouse_id" label="Gudang Asal" :options="$warehouses"
-                                   :value="$defaultWarehouse" required col="col-md-4" :placeholder="false"
+                                   :value="$document?->warehouse_id ?? $defaultWarehouse" required col="col-md-4" :placeholder="false"
                                    x-model="warehouseId" />
-                    <x-form.input name="date" label="Tanggal Kirim" type="date" :value="now()->toDateString()" required col="col-md-4" />
-                    <x-form.input name="driver_name" label="Nama Pengemudi" col="col-md-4" />
-                    <x-form.input name="vehicle_no" label="No. Kendaraan" col="col-md-4" />
-                    <x-form.input name="customer_po_no" label="No. PO Pelanggan" col="col-md-4"
+                    <x-form.input name="date" label="Tanggal Kirim" type="date" required col="col-md-4"
+                                  :value="$mengubah ? $document->date->toDateString() : now()->toDateString()" />
+                    <x-form.input name="driver_name" label="Nama Pengemudi" col="col-md-4" :value="$document?->driver_name" />
+                    <x-form.input name="vehicle_no" label="No. Kendaraan" col="col-md-4" :value="$document?->vehicle_no" />
+                    <x-form.input name="customer_po_no" label="No. PO Pelanggan" col="col-md-4" :value="$document?->customer_po_no"
                                   help="Nomor PO dari customer, bila ada. Tercetak di surat jalan supaya bagian penerimaan mereka bisa mencocokkannya." />
-                    <x-form.textarea name="shipping_address" label="Tujuan Pengiriman" rows="2"
+                    <x-form.textarea name="shipping_address" label="Tujuan Pengiriman" rows="2" :value="$document?->shipping_address"
                                      help="Terisi sendiri dari alamat customer begitu customernya dipilih. Ubah bila barang dikirim ke tempat lain — lokasi proyek, gudang cabang, atau alamat titip. Alamat inilah yang tercetak di surat jalan." />
                 </div>
             </x-card>
@@ -229,14 +278,18 @@
                 </div>
 
                 <div class="card-body border-top">
-                    <x-form.textarea name="notes" label="Catatan" rows="2" />
+                    <x-form.textarea name="notes" label="Catatan" rows="2" :value="$document?->notes" />
                 </div>
 
                 <x-slot:footer>
                     <div class="d-flex gap-2 justify-content-end">
-                        <a href="{{ route('delivery-orders.create') }}" class="btn btn-link">Kembali</a>
+                        @if($mengubah)
+                            <a href="{{ route('delivery-orders.show', $document) }}" class="btn btn-link">Batal</a>
+                        @else
+                            <a href="{{ route('delivery-orders.create') }}" class="btn btn-link">Kembali</a>
+                        @endif
                         <button type="submit" class="btn btn-primary">
-                            <i class="ti ti-device-floppy me-1"></i> Simpan sebagai Draft
+                            <i class="ti ti-device-floppy me-1"></i> {{ $mengubah ? 'Simpan Perubahan' : 'Simpan sebagai Draft' }}
                         </button>
                     </div>
                 </x-slot:footer>
