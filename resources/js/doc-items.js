@@ -241,9 +241,9 @@ export default function docItems(config = {}) {
             return input ? parseNum(input.value) : 0;
         },
 
-        /** Dasar PPh 23 adalah nilai jasa di luar PPN. */
+        /** Dasar PPh 23 adalah nilai jasa di luar PPN; dibulatkan ke rupiah penuh. */
         get whtAmount() {
-            return round((this.subtotal * this.whtRate) / 100);
+            return rupiahPenuh((this.subtotal * this.whtRate) / 100);
         },
 
         get grandTotal() {

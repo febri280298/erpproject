@@ -88,6 +88,10 @@ class SalesInvoiceController extends LineItemDocumentController
      * Dasarnya adalah subtotal (di luar PPN), sesuai ketentuan PPh 23. Hanya
      * faktur bertipe Jasa yang dipotong; tipe lain dinolkan agar berganti tipe
      * tidak meninggalkan potongan lama.
+     *
+     * Dibulatkan ke rupiah penuh seperti DPP dan PPN. Tanpa itu 2% atas DPP
+     * yang sudah bulat masih bersen (Rp 1.234.567 → 24.691,34), sehingga
+     * "Dibayar Customer" kembali bersen dan sisa sennya tertinggal di piutang.
      */
     private function applyWithholding(Model $document, array $data): void
     {
@@ -97,7 +101,7 @@ class SalesInvoiceController extends LineItemDocumentController
 
         $document->forceFill([
             'wht_rate' => $rate,
-            'wht_amount' => round((float) $document->subtotal * $rate / 100, 2),
+            'wht_amount' => LineItemCalculator::rupiahPenuh((float) $document->subtotal * $rate / 100),
         ])->saveQuietly();
     }
 

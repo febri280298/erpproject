@@ -51,8 +51,8 @@ trait CalculatesTotals
      * tertinggal Rp 0,01 sampai Rp 0,99 — tidak bisa ditransfer, tidak bisa
      * ditagih, tetapi cukup untuk menahan faktur di status "Sebagian"
      * selamanya. Aturan ini tetap dibutuhkan: dokumen lama menyimpan totalnya
-     * yang bersen, dan PPh 23 serta diskon atau ongkos kirim yang diketik
-     * bersen masih bisa meninggalkan pecahan.
+     * yang bersen, dan diskon atau ongkos kirim yang diketik bersen masih bisa
+     * meninggalkan pecahan.
      */
     public const SISA_DIABAIKAN = 1.0;
 
