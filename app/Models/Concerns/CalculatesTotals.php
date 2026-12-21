@@ -14,15 +14,17 @@ trait CalculatesTotals
     {
         $items = $this->relationLoaded('items') ? $this->items : $this->items()->get();
 
-        $subtotal = round((float) $items->sum('subtotal'), 2);
-        $tax = round((float) $items->sum('tax_amount'), 2);
+        // Sama dengan LineItemCalculator::totals(): jumlah dokumen dibulatkan
+        // ke rupiah penuh, baris tetap bersen.
+        $subtotal = LineItemCalculator::rupiahPenuh((float) $items->sum('subtotal'));
+        $tax = LineItemCalculator::rupiahPenuh((float) $items->sum('tax_amount'));
 
         // Nilai lain hanya berlaku pada baris berpajak; baris bebas pajak
         // tetap memakai DPP penuh dan tidak ikut dijumlahkan.
         $ratio = app(LineItemCalculator::class)->ratio();
-        $this->dpp_other_amount = round((float) $items
+        $this->dpp_other_amount = LineItemCalculator::rupiahPenuh((float) $items
             ->filter(fn ($item) => (float) $item->tax_rate > 0)
-            ->sum(fn ($item) => round((float) $item->subtotal * $ratio, 2)), 2);
+            ->sum(fn ($item) => round((float) $item->subtotal * $ratio, 2)));
 
         $this->subtotal = $subtotal;
         $this->tax_amount = $tax;
@@ -43,11 +45,14 @@ trait CalculatesTotals
     /**
      * Sisa serupiah ke bawah yang tidak mungkin dibayar siapa pun.
      *
-     * Pajak dihitung per baris lalu dibulatkan dua desimal, jadi total dokumen
-     * hampir selalu membawa pecahan sen, sementara pembayaran diketik dalam
-     * rupiah bulat. Yang tertinggal Rp 0,01 sampai Rp 0,99 — tidak bisa
-     * ditransfer, tidak bisa ditagih, tetapi cukup untuk menahan faktur di
-     * status "Sebagian" selamanya.
+     * Sebelum DPP dan PPN dibulatkan ke rupiah penuh (lihat
+     * LineItemCalculator::rupiahPenuh()), total dokumen hampir selalu membawa
+     * pecahan sen, sementara pembayaran diketik dalam rupiah bulat. Yang
+     * tertinggal Rp 0,01 sampai Rp 0,99 — tidak bisa ditransfer, tidak bisa
+     * ditagih, tetapi cukup untuk menahan faktur di status "Sebagian"
+     * selamanya. Aturan ini tetap dibutuhkan: dokumen lama menyimpan totalnya
+     * yang bersen, dan PPh 23 serta diskon atau ongkos kirim yang diketik
+     * bersen masih bisa meninggalkan pecahan.
      */
     public const SISA_DIABAIKAN = 1.0;
 

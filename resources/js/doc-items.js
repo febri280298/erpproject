@@ -1,4 +1,4 @@
-import { fmtMoney, fmtNumber, parseNum, round } from './helpers';
+import { fmtMoney, fmtNumber, parseNum, round, rupiahPenuh } from './helpers';
 
 /**
  * Alpine component driving every line-item document (Quotation, SO, PO, PR,
@@ -183,13 +183,19 @@ export default function docItems(config = {}) {
             return round(parseNum(row.quantity) * parseNum(row.unit_price));
         },
 
-        lineDiscount(row) {
-            return round((this.lineGross(row) * parseNum(row.discount_percent)) / 100);
-        },
-
-        /** DPP baris: harga setelah diskon, belum kena pajak. */
+        /**
+         * DPP baris: harga setelah diskon, belum kena pajak.
+         *
+         * Diskon dikurangkan utuh lalu hasilnya dibulatkan, persis
+         * LineItemCalculator. Dulu diskonnya dibulatkan lebih dulu, sehingga
+         * 7 × 2,5% menjadi 6,82 di layar tetapi 6,83 tersimpan; sejak jumlah
+         * dokumen dibulatkan ke rupiah penuh, sesen itu bisa menggeser total
+         * yang tampil sebesar Rp 1 dari yang tersimpan.
+         */
         lineSubtotal(row) {
-            return round(this.lineGross(row) - this.lineDiscount(row));
+            const gross = this.lineGross(row);
+
+            return round(gross - (gross * parseNum(row.discount_percent)) / 100);
         },
 
         /**
@@ -210,18 +216,20 @@ export default function docItems(config = {}) {
             return round(this.lineSubtotal(row) + this.lineTax(row));
         },
 
+        // Jumlah dokumen dibulatkan ke rupiah penuh, baris tetap bersen —
+        // sama dengan LineItemCalculator::totals() yang menyimpannya.
         get subtotal() {
-            return round(this.rows.reduce((sum, r) => sum + this.lineSubtotal(r), 0));
+            return rupiahPenuh(this.rows.reduce((sum, r) => sum + this.lineSubtotal(r), 0));
         },
 
         get dppOtherTotal() {
-            return round(this.rows.reduce(
+            return rupiahPenuh(this.rows.reduce(
                 (sum, r) => sum + (parseNum(r.tax_rate) > 0 ? this.lineTaxBase(r) : 0), 0,
             ));
         },
 
         get taxTotal() {
-            return round(this.rows.reduce((sum, r) => sum + this.lineTax(r), 0));
+            return rupiahPenuh(this.rows.reduce((sum, r) => sum + this.lineTax(r), 0));
         },
 
         /** Tarif PPh 23 dibaca dari input di header; kosong bila bukan faktur jasa. */

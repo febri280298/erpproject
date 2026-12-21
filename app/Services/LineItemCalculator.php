@@ -56,21 +56,24 @@ class LineItemCalculator
      * columns are NOT NULL, so the caller must never write the raw request
      * value straight to the model.
      *
+     * Total DPP, DPP Nilai Lain, dan PPN dibulatkan ke rupiah penuh lewat
+     * rupiahPenuh(); baris-barisnya tetap menyimpan sen.
+     *
      * @param  array<int,array<string,mixed>>  $rows  already passed through calculate()
      * @return array{subtotal:float,dpp_other_amount:float,discount_amount:float,shipping_cost:float,tax_amount:float,total:float}
      */
     public function totals(array $rows, float $discountAmount = 0, float $shippingCost = 0): array
     {
-        $subtotal = round(array_sum(array_column($rows, 'subtotal')), 2);
-        $tax = round(array_sum(array_column($rows, 'tax_amount')), 2);
+        $subtotal = self::rupiahPenuh(array_sum(array_column($rows, 'subtotal')));
+        $tax = self::rupiahPenuh(array_sum(array_column($rows, 'tax_amount')));
         $discount = round($discountAmount, 2);
         $shipping = round($shippingCost, 2);
 
         // Hanya baris berpajak yang punya nilai lain; sisanya tidak ikut dijumlah.
-        $dppOther = round(array_sum(array_map(
+        $dppOther = self::rupiahPenuh(array_sum(array_map(
             fn (array $r) => (float) ($r['tax_rate'] ?? 0) > 0 ? (float) ($r['dpp_other'] ?? 0) : 0,
             $rows,
-        )), 2);
+        )));
 
         return [
             'subtotal' => $subtotal,
@@ -80,6 +83,27 @@ class LineItemCalculator
             'tax_amount' => $tax,
             'total' => round($subtotal - $discount + $shipping + $tax, 2),
         ];
+    }
+
+    /**
+     * Bulatkan jumlah uang dokumen ke rupiah penuh: di bawah 0,50 ke bawah,
+     * 0,50 ke atas ke atas (PER-11/PJ/2025 Pasal 129). Faktur Pajak memuat
+     * DPP dan PPN dalam rupiah penuh, jadi dokumen di sini mengikutinya.
+     *
+     * Tanpa ini total membawa pecahan sen dari pajak per baris (12% atas
+     * DPP 11/12 hampir tidak pernah bulat), sedangkan pembayaran diketik
+     * dalam rupiah bulat, sehingga sisa sen tertinggal di akun piutang dan
+     * utang dan tidak pernah tertagih.
+     *
+     * Hanya jumlah di kepala dokumen yang dibulatkan; tiap baris tetap
+     * menyimpan sen supaya jumlahnya tidak menggeser hasil. Dibulatkan ke
+     * dua desimal dulu agar sisa float sebuah penjumlahan (0,4999999…)
+     * tidak membalik arah pembulatan. Pembulatan setengah ke atas ini sama
+     * dengan Math.round di rupiahPenuh() milik resources/js/helpers.js.
+     */
+    public static function rupiahPenuh(float $value): float
+    {
+        return round(round($value, 2), 0);
     }
 
     /** Aktif atau tidaknya DPP Nilai Lain beserta rasionya. */

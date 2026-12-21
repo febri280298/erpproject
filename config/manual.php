@@ -77,8 +77,9 @@ return [
                 'Di halaman yang sama buka <span class="path">Modul</span>. Nyalakan hanya area yang dipakai; menu yang dimatikan hilang dari sidebar dan alamatnya membalas 404.',
                 'Buka <span class="path">PPN & DPP Nilai Lain</span>. Biarkan mati bila memakai tarif 11%. Untuk skema 12% atas 11/12, ubah dulu pajak default menjadi 12% — sistem menolak menyimpan bila urutannya terbalik.',
                 'Saat DPP Nilai Lain aktif, tabel rincian dokumen menambah kolom <strong>DPP Nilai Lain</strong> di sebelah DPP, sehingga dasar pengenaan tiap baris terlihat satu per satu — bukan hanya jumlah totalnya. Angka itu ikut tersimpan pada barisnya, jadi cetak ulang faktur lama tetap menunjukkan dasar pengenaan yang dulu dipakai meski setelannya kemudian diubah.',
+                'Jumlah <strong>DPP</strong>, <strong>DPP Nilai Lain</strong>, dan <strong>PPN</strong> di rekap bawah setiap dokumen — penawaran, SO, PO, faktur penjualan dan pembelian, retur — dibulatkan ke rupiah penuh: di bawah 50 sen turun, 50 sen ke atas naik, sama dengan aturan Faktur Pajak (PER-11/PJ/2025 Pasal 129). Angka per baris tetap tersimpan dengan sen; yang dibulatkan hanya jumlahnya. Hasilnya total dokumen bulat, sehingga pelanggan bisa melunasi tanpa sisa sen tertinggal di piutang. Dokumen yang dibuat sebelum aturan ini tetap memakai totalnya yang lama.',
                 'Periksa <span class="path">Pemetaan Akun</span>, pastikan tidak ada yang kosong. Inilah akun yang dipakai saat dokumen diposting.',
-                'Di <span class="path">Pengaturan Operasional</span> ada <strong>Tampilkan 2 angka di belakang koma</strong>. Bawaannya mati karena harga bahan bangunan hampir selalu bulat. Nyalakan bila memang perlu sen — nilainya tetap tersimpan penuh, jadi menyalakan atau mematikan tidak mengubah data, hanya tampilannya.',
+                'Di <span class="path">Pengaturan Operasional</span> ada <strong>Tampilkan 2 angka di belakang koma</strong>. Bawaannya mati karena harga bahan bangunan hampir selalu bulat. Nyalakan bila memang perlu sen — angka per baris tetap tersimpan dengan sen, jadi menyalakan atau mematikan tidak mengubah data, hanya tampilannya. Jumlah DPP, DPP Nilai Lain, dan PPN sudah bulat, jadi di sana tampil ,00.',
             ],
             'periksa' => [
                 'Nama perusahaan benar di sidebar kiri atas dan di footer.',
@@ -133,7 +134,7 @@ return [
             ],
             'periksa' => [
                 'Nomor dokumen terbentuk, contohnya <span class="doc">PO/GB/2026/08/0001</span> — ruas kedua adalah <strong>inisial mitra</strong>. Purchase Order, Penerimaan Barang, dan Surat Jalan menyisipkannya; dokumen lain tidak. Di form, ruas itu tampil sebagai <span class="doc">(mitra)</span> karena mitranya baru diketahui saat disimpan. Mitra yang belum berinisial menghasilkan nomor tanpa ruas itu.',
-                'Jumlah kolom <strong>DPP</strong> sama dengan Subtotal di rekap bawah.',
+                'Subtotal di rekap bawah adalah jumlah kolom <strong>DPP</strong>, dibulatkan ke rupiah penuh.',
                 'Tombol <strong>Setujui</strong> tidak ada — memang bukan wewenang peran ini.',
             ],
         ],
@@ -180,7 +181,7 @@ return [
             ],
             'periksa' => [
                 'Di halaman faktur muncul panel <strong>Jurnal Terkait</strong>.',
-                'Setelah dibayar penuh, status faktur menjadi <strong>Lunas</strong>. Sisa di bawah Rp 1 — pecahan sen dari pembulatan pajak per baris — sudah dihitung lunas, karena memang tidak bisa ditransfer. Sisa tepat Rp 1 ke atas tetap <strong>Sebagian</strong>.',
+                'Setelah dibayar penuh, status faktur menjadi <strong>Lunas</strong>. Sisa di bawah Rp 1 — pecahan sen pada faktur lama yang dibuat sebelum total dibulatkan ke rupiah penuh, atau dari PPh 23 — sudah dihitung lunas, karena memang tidak bisa ditransfer. Sisa tepat Rp 1 ke atas tetap <strong>Sebagian</strong>.',
             ],
         ],
         [
