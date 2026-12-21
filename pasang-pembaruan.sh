@@ -121,6 +121,13 @@ grep -q "function lunas" app/Models/Concerns/CalculatesTotals.php && echo "  sta
 "$PHP" artisan list 2>/dev/null | grep -q "faktur:sinkron-status" && echo "  perintah        : faktur:sinkron-status OK" || echo "  perintah        : GAGAL"
 grep -q "function lunas" app/Models/Concerns/CalculatesTotals.php && grep -q "tanpaPecahanSen" app/Models/Concerns/CalculatesTotals.php && echo "  sisa tagihan    : sen dibaca nol OK" || echo "  sisa tagihan    : GAGAL"
 "$PHP" artisan route:list --name=delivery-orders.edit 2>/dev/null | grep -q "delivery-orders.edit" && echo "  surat jalan     : ubah draft OK" || echo "  surat jalan     : GAGAL"
+grep -q "function rupiahPenuh" app/Services/LineItemCalculator.php && echo "  pembulatan      : DPP & PPN rupiah penuh OK" || echo "  pembulatan      : GAGAL"
+grep -q "LineItemCalculator::rupiahPenuh" app/Http/Controllers/Sales/SalesInvoiceController.php && echo "  PPh 23          : rupiah penuh OK" || echo "  PPh 23          : GAGAL"
+# Form menghitung total di browser dari public/build, yang tidak ikut git
+# archive. Bila paket tanpa hasil build terpasang, server menyimpan angka
+# bulat sementara form masih menampilkan hitungan lama.
+APPJS=$(grep -o 'assets/app-[A-Za-z0-9_-]*\.js' public/build/manifest.json 2>/dev/null | head -1)
+[ -n "$APPJS" ] && grep -q "toPrecision(15)" "public/build/$APPJS" && echo "  form browser    : hitungan sama dengan server OK" || echo "  form browser    : GAGAL (public/build belum diperbarui)"
 echo -n "  situs           : "
 curl -s -o /dev/null -w "%{http_code}\n" https://erp.pum.lokastudio.shop/login
 
