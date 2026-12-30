@@ -17,9 +17,15 @@
                     <div class="modal-body pt-4">
                         <div class="text-center mb-3">
                             <i class="ti ti-alert-triangle text-danger" style="font-size: 3rem" aria-hidden="true"></i>
-                            <h3 id="judul-tagihan" class="mt-2 mb-1">Pembayaran Hosting &amp; Domain</h3>
-                            <div class="text-secondary">Mohon segera melakukan pembayaran perpanjangan hosting dan domain sistem ini.</div>
+                            <h3 id="judul-tagihan" class="mt-2 mb-0">Pembayaran Hosting &amp; Domain</h3>
                         </div>
+
+                        <p class="mb-2">{{ $tagihan->salamWaktu() }}, Bapak/Ibu{{ auth()->user()?->name ? ' '.auth()->user()->name : '' }}.</p>
+                        <p class="mb-3">
+                            Terima kasih atas kepercayaan Bapak/Ibu menggunakan sistem ERP
+                            {{ $company['name'] ?? config('app.name') }} selama ini. Melalui pesan ini kami mohon
+                            Bapak/Ibu segera melakukan pembayaran perpanjangan hosting dan domain sistem ini.
+                        </p>
 
                         @if ($tagihan->hargaLamaBerlaku())
                             <p class="mb-3">

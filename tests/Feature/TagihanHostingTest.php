@@ -85,6 +85,18 @@ class TagihanHostingTest extends TestCase
         $this->assertSame('Minggu, 3 Januari 2027', $tagihan->mulaiTerkunci()->translatedFormat('l, j F Y'));
     }
 
+    public function test_salam_mengikuti_jam_wib(): void
+    {
+        $this->assertSame('Selamat pagi', $this->pada('2026-12-30 04:00:00')->salamWaktu());
+        $this->assertSame('Selamat siang', $this->pada('2026-12-30 11:00:00')->salamWaktu());
+        $this->assertSame('Selamat sore', $this->pada('2026-12-30 15:00:00')->salamWaktu());
+        $this->assertSame('Selamat malam', $this->pada('2026-12-30 18:00:00')->salamWaktu());
+        $this->assertSame('Selamat malam', $this->pada('2026-12-30 03:59:59')->salamWaktu());
+
+        // 02.00 UTC adalah 09.00 WIB: pagi, bukan malam.
+        $this->assertSame('Selamat pagi', $this->pada('2026-12-30 02:00:00', 'UTC')->salamWaktu());
+    }
+
     public function test_dimatikan_tidak_mengumumkan_dan_tidak_mengunci(): void
     {
         config(['tagihan.aktif' => false]);

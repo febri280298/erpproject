@@ -9,6 +9,7 @@
         <div class="card-body text-center py-4">
             <i class="ti ti-lock text-danger" style="font-size: 3rem" aria-hidden="true"></i>
             <h2 class="mt-2 mb-3">Sistem Terkunci</h2>
+            <p class="mb-2">Mohon maaf, Bapak/Ibu{{ auth()->user()?->name ? ' '.auth()->user()->name : '' }}.</p>
             <p class="text-secondary">
                 Pembayaran perpanjangan hosting dan domain belum diterima sampai batas
                 <strong>{{ $tagihan->batasBayar()->translatedFormat('j F Y') }}</strong>, sehingga sistem
