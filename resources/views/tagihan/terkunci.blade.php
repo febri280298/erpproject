@@ -1,7 +1,9 @@
-{{-- Pengganti setiap halaman aplikasi selama tagihan hosting lewat jatuh tempo (App\Http\Middleware\CekTagihanHosting). --}}
+{{-- Pengganti setiap halaman aplikasi selama sewa hosting lewat jatuh tempo (App\Http\Middleware\CekTagihanHosting). --}}
 @extends('layouts.auth')
 
 @section('title', 'Sistem Terkunci')
+
+@php($perusahaan = $company['name'] ?? config('app.name'))
 
 @section('content')
     <div class="card card-md">
@@ -9,23 +11,25 @@
         <div class="card-body text-center py-4">
             <i class="ti ti-lock text-danger" style="font-size: 3rem" aria-hidden="true"></i>
             <h2 class="mt-2 mb-3">Sistem Terkunci</h2>
-            <p class="mb-2">Mohon maaf, Bapak/Ibu{{ auth()->user()?->name ? ' '.auth()->user()->name : '' }}.</p>
+            <p class="mb-2">Mohon maaf, Bapak/Ibu di <strong>{{ $perusahaan }}</strong>.</p>
             <p class="text-secondary">
-                Pembayaran perpanjangan hosting dan domain belum diterima sampai batas
+                Aplikasi ERP dan seluruh datanya tetap milik {{ $perusahaan }} dan tersimpan utuh. Namun sewa
+                server penyimpanan dan domain tempat aplikasi ini berjalan belum diperpanjang sampai batas
                 <strong>{{ $tagihan->batasBayar()->translatedFormat('j F Y') }}</strong>, sehingga sistem
                 terkunci otomatis sejak {{ $tagihan->mulaiTerkunci()->translatedFormat('l, j F Y') }}.
             </p>
             <p class="text-secondary">
-                Data Anda tetap tersimpan utuh. Akses dibuka kembali setelah pembayaran sebesar
+                Akses dibuka kembali setelah pembayaran perpanjangan sewa sebesar
                 <strong>{{ rupiah($tagihan->hargaBerlaku(), 0) }}</strong> diterima.
             </p>
-            <p class="text-secondary small mb-0">
-                @if ($tagihan->kontak())
-                    Informasi dan konfirmasi pembayaran: <strong>{{ $tagihan->kontak() }}</strong>
-                @else
-                    Untuk informasi dan konfirmasi pembayaran, hubungi pengelola sistem.
-                @endif
+            <p class="text-secondary small mb-3">
+                Untuk informasi dan konfirmasi pembayaran, hubungi {{ $tagihan->pengelola() }}@if ($tagihan->kontak()): <strong>{{ $tagihan->kontak() }}</strong>@endif.
             </p>
+            <div class="small">
+                Hormat kami,<br>
+                <strong>{{ $tagihan->pengelola() }}</strong><br>
+                <span class="text-secondary">Pengelola aplikasi</span>
+            </div>
         </div>
         <div class="card-footer">
             <form method="POST" action="{{ route('logout') }}">

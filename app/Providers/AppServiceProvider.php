@@ -47,7 +47,7 @@ class AppServiceProvider extends ServiceProvider
         Blade::if('module', fn (string $module) => app(ModuleRegistry::class)->enabled($module));
 
         // Company profile is used by every layout and every printed document.
-        View::composer(['layouts.*', 'partials.*', 'print.*'], function ($view) {
+        View::composer(['layouts.*', 'partials.*', 'print.*', 'tagihan.*'], function ($view) {
             $view->with('company', $this->companyProfile());
         });
 

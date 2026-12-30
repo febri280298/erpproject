@@ -37,8 +37,12 @@ return [
     // Hari terakhir pembayaran; sistem terkunci mulai pukul 00.00 WIB esoknya.
     'batas_bayar' => env('ERP_TAGIHAN_BATAS', '2027-01-02'),
 
-    // Nomor WhatsApp, rekening, atau nama yang dihubungi. Kosong berarti
-    // pengguna diminta menghubungi pengelola sistem.
+    // Pengirim pengumuman: pengelola aplikasi yang menyewakan server dan
+    // domainnya. Aplikasinya sendiri milik perusahaan pengguna.
+    'pengelola' => env('ERP_TAGIHAN_PENGELOLA', 'Loka Studio'),
+
+    // Nomor WhatsApp atau rekening untuk konfirmasi pembayaran. Kosong berarti
+    // pengguna diminta menghubungi pengelola di atas.
     'kontak' => env('ERP_TAGIHAN_KONTAK'),
 
 ];

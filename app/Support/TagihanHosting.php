@@ -80,17 +80,12 @@ class TagihanHosting
             ->diffInDays($this->batasBayar()->startOfDay(), false);
     }
 
-    /** "Selamat pagi/siang/sore/malam" menurut jam WIB, bukan jam server (UTC). */
-    public function salamWaktu(): string
+    /** Pengelola aplikasi yang mengirim pengumuman dan menerima pembayaran sewa. */
+    public function pengelola(): string
     {
-        $jam = $this->sekarang()->hour;
+        $pengelola = trim((string) config('tagihan.pengelola'));
 
-        return match (true) {
-            $jam >= 4 && $jam < 11 => 'Selamat pagi',
-            $jam >= 11 && $jam < 15 => 'Selamat siang',
-            $jam >= 15 && $jam < 18 => 'Selamat sore',
-            default => 'Selamat malam',
-        };
+        return $pengelola === '' ? 'pengelola aplikasi' : $pengelola;
     }
 
     public function kontak(): ?string

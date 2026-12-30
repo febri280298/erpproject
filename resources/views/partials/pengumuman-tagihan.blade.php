@@ -1,5 +1,9 @@
 {{--
-    Popup pembayaran hosting & domain — config/tagihan.php, App\Support\TagihanHosting.
+    Popup pembayaran sewa hosting & domain — config/tagihan.php, App\Support\TagihanHosting.
+
+    Surat dari pengelola aplikasi (Loka Studio) kepada perusahaan pemilik
+    aplikasi, bukan kepada pengguna perorangan: aplikasinya milik perusahaan,
+    server penyimpanan dan domainnya yang disewa.
 
     Muncul sekali per hari per sesi login. Dirender terbuka oleh server, tanpa
     menunggu JavaScript; Alpine hanya menutupnya. Dibungkus satu elemen x-show
@@ -9,6 +13,7 @@
 @php($tagihan = app(\App\Support\TagihanHosting::class))
 @if (request()->hasSession() && $tagihan->tampilkanPopupSekali(request()->session()))
     @php($sisa = $tagihan->sisaHari())
+    @php($perusahaan = $company['name'] ?? config('app.name'))
     <div x-data="{ buka: true }" x-show="buka" @keydown.escape.window="buka = false" class="d-print-none">
         <div class="modal modal-blur d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="judul-tagihan">
             <div class="modal-dialog modal-dialog-centered" role="document">
@@ -20,32 +25,38 @@
                             <h3 id="judul-tagihan" class="mt-2 mb-0">Pembayaran Hosting &amp; Domain</h3>
                         </div>
 
-                        <p class="mb-2">{{ $tagihan->salamWaktu() }}, Bapak/Ibu{{ auth()->user()?->name ? ' '.auth()->user()->name : '' }}.</p>
+                        <p class="mb-2">Yth. Bapak/Ibu di <strong>{{ $perusahaan }}</strong>,</p>
+                        <p class="mb-2">
+                            Salam hangat dari kami, {{ $tagihan->pengelola() }}, selaku pengelola aplikasi ERP ini.
+                            Terima kasih atas kepercayaan Bapak/Ibu selama ini.
+                        </p>
                         <p class="mb-3">
-                            Terima kasih atas kepercayaan Bapak/Ibu menggunakan sistem ERP
-                            {{ $company['name'] ?? config('app.name') }} selama ini. Melalui pesan ini kami mohon
-                            Bapak/Ibu segera melakukan pembayaran perpanjangan hosting dan domain sistem ini.
+                            Aplikasi ERP ini sepenuhnya milik {{ $perusahaan }}. Namun server penyimpanan tempat
+                            aplikasi dan datanya berjalan, beserta domainnya, masih berstatus sewa dan perlu
+                            diperpanjang. Untuk itu kami mohon Bapak/Ibu segera melakukan pembayaran perpanjangan
+                            sewa hosting dan domain.
                         </p>
 
-                        @if ($tagihan->hargaLamaBerlaku())
-                            <p class="mb-3">
-                                Harga lama <strong>{{ rupiah($tagihan->hargaLama(), 0) }}</strong> masih berlaku sampai
-                                <strong>{{ $tagihan->hargaLamaSampai()->translatedFormat('j F Y') }}</strong>.
-                                Setelah tanggal itu biaya perpanjangan menjadi <strong>{{ rupiah($tagihan->hargaBaru(), 0) }}</strong>.
-                            </p>
-                        @else
-                            <p class="mb-3">
-                                Harga lama {{ rupiah($tagihan->hargaLama(), 0) }} hanya berlaku sampai
-                                {{ $tagihan->hargaLamaSampai()->translatedFormat('j F Y') }} dan kini sudah berakhir.
-                                Biaya perpanjangan sekarang <strong>{{ rupiah($tagihan->hargaBaru(), 0) }}</strong>.
-                            </p>
-                        @endif
-
                         <table class="table table-sm table-borderless mb-3">
-                            <tr>
-                                <td class="text-secondary ps-0">Biaya perpanjangan</td>
-                                <td class="text-end pe-0 fw-bold">{{ rupiah($tagihan->hargaBerlaku(), 0) }}</td>
-                            </tr>
+                            @if ($tagihan->hargaLamaBerlaku())
+                                <tr>
+                                    <td class="text-secondary ps-0">Harga lama, berlaku sampai {{ $tagihan->hargaLamaSampai()->translatedFormat('j F Y') }}</td>
+                                    <td class="text-end pe-0 fw-bold">{{ rupiah($tagihan->hargaLama(), 0) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-secondary ps-0">Harga sewa setelah tanggal itu</td>
+                                    <td class="text-end pe-0">{{ rupiah($tagihan->hargaBaru(), 0) }}</td>
+                                </tr>
+                            @else
+                                <tr>
+                                    <td class="text-secondary ps-0">Harga lama, sampai {{ $tagihan->hargaLamaSampai()->translatedFormat('j F Y') }}</td>
+                                    <td class="text-end pe-0 text-secondary"><s>{{ rupiah($tagihan->hargaLama(), 0) }}</s> berakhir</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-secondary ps-0">Biaya perpanjangan sewa sekarang</td>
+                                    <td class="text-end pe-0 fw-bold">{{ rupiah($tagihan->hargaBaru(), 0) }}</td>
+                                </tr>
+                            @endif
                             <tr>
                                 <td class="text-secondary ps-0">Batas pembayaran</td>
                                 <td class="text-end pe-0 fw-bold">{{ $tagihan->batasBayar()->translatedFormat('l, j F Y') }}</td>
@@ -71,12 +82,14 @@
                             </div>
                         </div>
 
-                        <div class="text-secondary small">
-                            @if ($tagihan->kontak())
-                                Informasi dan konfirmasi pembayaran: <strong>{{ $tagihan->kontak() }}</strong>
-                            @else
-                                Untuk informasi dan konfirmasi pembayaran, hubungi pengelola sistem.
-                            @endif
+                        <p class="text-secondary small mb-3">
+                            Untuk informasi dan konfirmasi pembayaran, hubungi {{ $tagihan->pengelola() }}@if ($tagihan->kontak()): <strong>{{ $tagihan->kontak() }}</strong>@endif.
+                        </p>
+
+                        <div class="small">
+                            Hormat kami,<br>
+                            <strong>{{ $tagihan->pengelola() }}</strong><br>
+                            <span class="text-secondary">Pengelola aplikasi</span>
                         </div>
                     </div>
                     <div class="modal-footer">

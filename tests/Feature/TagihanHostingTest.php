@@ -28,6 +28,7 @@ class TagihanHostingTest extends TestCase
             'tagihan.harga_lama_sampai' => '2026-12-29',
             'tagihan.harga_baru' => 3400000,
             'tagihan.batas_bayar' => '2027-01-02',
+            'tagihan.pengelola' => 'Loka Studio',
             'tagihan.kontak' => null,
         ]);
     }
@@ -85,16 +86,12 @@ class TagihanHostingTest extends TestCase
         $this->assertSame('Minggu, 3 Januari 2027', $tagihan->mulaiTerkunci()->translatedFormat('l, j F Y'));
     }
 
-    public function test_salam_mengikuti_jam_wib(): void
+    public function test_pengumuman_dari_pengelola_aplikasi(): void
     {
-        $this->assertSame('Selamat pagi', $this->pada('2026-12-30 04:00:00')->salamWaktu());
-        $this->assertSame('Selamat siang', $this->pada('2026-12-30 11:00:00')->salamWaktu());
-        $this->assertSame('Selamat sore', $this->pada('2026-12-30 15:00:00')->salamWaktu());
-        $this->assertSame('Selamat malam', $this->pada('2026-12-30 18:00:00')->salamWaktu());
-        $this->assertSame('Selamat malam', $this->pada('2026-12-30 03:59:59')->salamWaktu());
+        $this->assertSame('Loka Studio', (new TagihanHosting)->pengelola());
 
-        // 02.00 UTC adalah 09.00 WIB: pagi, bukan malam.
-        $this->assertSame('Selamat pagi', $this->pada('2026-12-30 02:00:00', 'UTC')->salamWaktu());
+        config(['tagihan.pengelola' => '']);
+        $this->assertSame('pengelola aplikasi', (new TagihanHosting)->pengelola());
     }
 
     public function test_dimatikan_tidak_mengumumkan_dan_tidak_mengunci(): void

@@ -58,7 +58,7 @@ return [
         [
             'ikon' => 'ti-lock',
             'judul' => 'Pengumuman tagihan & sistem terkunci',
-            'isi' => 'Selama tagihan perpanjangan hosting dan domain belum dibayar, popup <strong>Pembayaran Hosting & Domain</strong> muncul sekali sehari setiap kali masuk, berisi biaya, batas pembayaran, dan sisa waktunya. Tutup dengan <strong>Saya Mengerti</strong> atau tombol Esc. Lewat dari batas pembayaran, setiap halaman diganti <strong>Sistem Terkunci</strong>: data tetap tersimpan utuh, tetapi sistem tidak dapat dipakai sampai pembayaran diterima dan pengelola sistem membukanya kembali. Tombol <strong>Keluar</strong> tetap tersedia di halaman itu.',
+            'isi' => 'Aplikasi ini milik perusahaan, tetapi server penyimpanan dan domainnya disewa dari pengelola aplikasi. Selama sewanya belum diperpanjang, popup <strong>Pembayaran Hosting & Domain</strong> dari pengelola muncul sekali sehari setiap kali masuk, berisi biaya sewa, batas pembayaran, dan sisa waktunya. Tutup dengan <strong>Saya Mengerti</strong> atau tombol Esc. Lewat dari batas pembayaran, setiap halaman diganti <strong>Sistem Terkunci</strong>: data tetap tersimpan utuh, tetapi sistem tidak dapat dipakai sampai pembayaran diterima dan pengelola aplikasi membukanya kembali. Tombol <strong>Keluar</strong> tetap tersedia di halaman itu.',
         ],
     ],
 
