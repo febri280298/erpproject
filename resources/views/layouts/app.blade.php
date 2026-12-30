@@ -66,6 +66,7 @@
     </div>
 </div>
 
+@include('partials.pengumuman-tagihan')
 @stack('modals')
 @stack('scripts')
 </body>

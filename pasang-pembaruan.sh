@@ -128,6 +128,12 @@ grep -q "LineItemCalculator::rupiahPenuh" app/Http/Controllers/Sales/SalesInvoic
 # bulat sementara form masih menampilkan hitungan lama.
 APPJS=$(grep -o 'assets/app-[A-Za-z0-9_-]*\.js' public/build/manifest.json 2>/dev/null | head -1)
 [ -n "$APPJS" ] && grep -q "toPrecision(15)" "public/build/$APPJS" && echo "  form browser    : hitungan sama dengan server OK" || echo "  form browser    : GAGAL (public/build belum diperbarui)"
+grep -q "'tagihan' => CekTagihanHosting::class" bootstrap/app.php && grep -q "'auth', 'active', 'tagihan'" routes/web.php && echo "  tagihan hosting : popup & kunci terpasang OK" || echo "  tagihan hosting : GAGAL"
+# Dicetak, bukan sekadar OK/GAGAL: yang perlu dilihat adalah keadaannya —
+# aktif atau mati (ERP_TAGIHAN_AKTIF di .env) dan kapan kuncinya berlaku.
+echo -n "  status tagihan  : "
+"$PHP" artisan tinker --execute='$t = app(App\Support\TagihanHosting::class); echo ($t->aktif() ? "AKTIF" : "mati").", batas bayar ".$t->batasBayar()->toDateString().", terkunci mulai ".$t->mulaiTerkunci()->format("Y-m-d H:i")." WIB".($t->terkunci() ? " (SEKARANG TERKUNCI)" : "");' 2>/dev/null || echo "GAGAL dibaca"
+echo
 echo -n "  situs           : "
 curl -s -o /dev/null -w "%{http_code}\n" https://erp.pum.lokastudio.shop/login
 

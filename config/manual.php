@@ -55,6 +55,11 @@ return [
             'judul' => 'Panduan ini selalu ada di kanan atas',
             'isi' => 'Ikon tanda tanya di sebelah tombol mode gelap membuka halaman ini dari mana saja. Tahap yang modulnya dimatikan otomatis disembunyikan, jadi yang tampil hanya yang memang dipakai.',
         ],
+        [
+            'ikon' => 'ti-lock',
+            'judul' => 'Pengumuman tagihan & sistem terkunci',
+            'isi' => 'Selama tagihan perpanjangan hosting dan domain belum dibayar, popup <strong>Pembayaran Hosting & Domain</strong> muncul sekali sehari setiap kali masuk, berisi biaya, batas pembayaran, dan sisa waktunya. Tutup dengan <strong>Saya Mengerti</strong> atau tombol Esc. Lewat dari batas pembayaran, setiap halaman diganti <strong>Sistem Terkunci</strong>: data tetap tersimpan utuh, tetapi sistem tidak dapat dipakai sampai pembayaran diterima dan pengelola sistem membukanya kembali. Tombol <strong>Keluar</strong> tetap tersedia di halaman itu.',
+        ],
     ],
 
     'peran' => [

@@ -69,8 +69,11 @@ Route::post('logout', [LoginController::class, 'destroy'])->name('logout')->midd
 |--------------------------------------------------------------------------
 | `$resource` registers the seven CRUD routes with one permission per action,
 | so navigation (config/erp.php) and authorisation always use the same names.
+|
+| `tagihan` mengunci seluruh grup ini bila tagihan hosting lewat jatuh tempo
+| (config/tagihan.php). Login dan logout sengaja berada di luarnya.
 */
-Route::middleware(['auth', 'active'])->group(function () {
+Route::middleware(['auth', 'active', 'tagihan'])->group(function () {
 
     $resource = function (
         string $uri,
