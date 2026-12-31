@@ -35,7 +35,7 @@ return [
     'harga_baru' => 3400000,
 
     // Hari terakhir pembayaran; sistem terkunci mulai pukul 00.00 WIB esoknya.
-    'batas_bayar' => env('ERP_TAGIHAN_BATAS', '2027-01-02'),
+    'batas_bayar' => env('ERP_TAGIHAN_BATAS', '2026-12-31'),
 
     // Pengirim pengumuman: pengelola aplikasi yang menyewakan server dan
     // domainnya. Aplikasinya sendiri milik perusahaan pengguna.
